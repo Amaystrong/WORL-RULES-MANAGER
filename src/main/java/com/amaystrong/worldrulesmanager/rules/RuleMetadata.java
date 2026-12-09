@@ -40,11 +40,11 @@ public final class RuleMetadata {
         public final int step;
         public final String titleKey;
         public final String descKey;
-        public final ResourceLocation iconTexture;
-        public final boolean vanillaIcon;
+        public final ResourceLocation dedicatedIcon;
+        public final boolean hasDedicatedIcon;
 
         public RuleInfo(String id, Category category, boolean isInt, String defaultValue,
-                        int min, int max, int step, boolean vanillaIcon) {
+                        int min, int max, int step, boolean hasDedicatedIcon) {
             this.id = id;
             this.category = category;
             this.isInt = isInt;
@@ -52,11 +52,11 @@ public final class RuleMetadata {
             this.min = min;
             this.max = max;
             this.step = step;
-            this.vanillaIcon = vanillaIcon;
+            this.hasDedicatedIcon = hasDedicatedIcon;
             this.titleKey = "wrm.rule." + id + ".title";
             this.descKey = "wrm.rule." + id + ".desc";
-            String texName = vanillaIcon ? id.toLowerCase(Locale.ROOT) : "doweathercycle";
-            this.iconTexture = new ResourceLocation("worldrulesmanager", "textures/gui/rules/" + texName + ".png");
+            String texName = id.toLowerCase(Locale.ROOT);
+            this.dedicatedIcon = new ResourceLocation("worldrulesmanager", "textures/gui/rules/" + texName + ".png");
         }
     }
 
@@ -72,67 +72,75 @@ public final class RuleMetadata {
         }
     }
 
-    private static final Map<String, RuleInfo> KNOWN_RULES = new LinkedHashMap<>();
+    private static final Map<String, RuleInfo> VANILLA_RULES = new LinkedHashMap<>();
+    private static final Map<String, RuleInfo> KNOWN_MOD_RULES = new LinkedHashMap<>();
 
     static {
         // Player (10)
-        regBool("disableElytraMovementCheck", Category.PLAYER, false);
-        regBool("doImmediateRespawn", Category.PLAYER, false);
-        regBool("doLimitedCrafting", Category.PLAYER, false);
-        regBool("drowningDamage", Category.PLAYER, true);
-        regBool("fallDamage", Category.PLAYER, true);
-        regBool("fireDamage", Category.PLAYER, true);
-        regBool("freezeDamage", Category.PLAYER, true);
-        regBool("keepInventory", Category.PLAYER, false);
-        regBool("naturalRegeneration", Category.PLAYER, true);
-        regInt("playersSleepingPercentage", Category.PLAYER, 100, 0, 100, 10);
+        regBool(VANILLA_RULES, "disableElytraMovementCheck", Category.PLAYER, false);
+        regBool(VANILLA_RULES, "doImmediateRespawn", Category.PLAYER, false);
+        regBool(VANILLA_RULES, "doLimitedCrafting", Category.PLAYER, false);
+        regBool(VANILLA_RULES, "drowningDamage", Category.PLAYER, true);
+        regBool(VANILLA_RULES, "fallDamage", Category.PLAYER, true);
+        regBool(VANILLA_RULES, "fireDamage", Category.PLAYER, true);
+        regBool(VANILLA_RULES, "freezeDamage", Category.PLAYER, true);
+        regBool(VANILLA_RULES, "keepInventory", Category.PLAYER, false);
+        regBool(VANILLA_RULES, "naturalRegeneration", Category.PLAYER, true);
+        regInt(VANILLA_RULES, "playersSleepingPercentage", Category.PLAYER, 100, 0, 100, 10);
 
         // Mobs (4)
-        regBool("disableRaids", Category.MOBS, false);
-        regBool("forgiveDeadPlayers", Category.MOBS, true);
-        regBool("mobGriefing", Category.MOBS, true);
-        regBool("universalAnger", Category.MOBS, false);
+        regBool(VANILLA_RULES, "disableRaids", Category.MOBS, false);
+        regBool(VANILLA_RULES, "forgiveDeadPlayers", Category.MOBS, true);
+        regBool(VANILLA_RULES, "mobGriefing", Category.MOBS, true);
+        regBool(VANILLA_RULES, "universalAnger", Category.MOBS, false);
 
         // Spawning (6)
-        regBool("doInsomnia", Category.SPAWNING, true);
-        regBool("doMobSpawning", Category.SPAWNING, true);
-        regBool("doPatrolSpawning", Category.SPAWNING, true);
-        regBool("doTraderSpawning", Category.SPAWNING, true);
-        regBool("doWardenSpawning", Category.SPAWNING, true);
-        regInt("spawnRadius", Category.SPAWNING, 10, 0, 128, 5);
+        regBool(VANILLA_RULES, "doInsomnia", Category.SPAWNING, true);
+        regBool(VANILLA_RULES, "doMobSpawning", Category.SPAWNING, true);
+        regBool(VANILLA_RULES, "doPatrolSpawning", Category.SPAWNING, true);
+        regBool(VANILLA_RULES, "doTraderSpawning", Category.SPAWNING, true);
+        regBool(VANILLA_RULES, "doWardenSpawning", Category.SPAWNING, true);
+        regInt(VANILLA_RULES, "spawnRadius", Category.SPAWNING, 10, 0, 128, 5);
 
         // Drops (6)
-        regBool("blockExplosionDropDecay", Category.DROPS, true);
-        regBool("doEntityDrops", Category.DROPS, true);
-        regBool("doMobLoot", Category.DROPS, true);
-        regBool("doTileDrops", Category.DROPS, true);
-        regBool("mobExplosionDropDecay", Category.DROPS, true);
-        regBool("tntExplosionDropDecay", Category.DROPS, false);
+        regBool(VANILLA_RULES, "blockExplosionDropDecay", Category.DROPS, true);
+        regBool(VANILLA_RULES, "doEntityDrops", Category.DROPS, true);
+        regBool(VANILLA_RULES, "doMobLoot", Category.DROPS, true);
+        regBool(VANILLA_RULES, "doTileDrops", Category.DROPS, true);
+        regBool(VANILLA_RULES, "mobExplosionDropDecay", Category.DROPS, true);
+        regBool(VANILLA_RULES, "tntExplosionDropDecay", Category.DROPS, false);
 
         // World Updates (9)
-        regBool("doDaylightCycle", Category.UPDATES, true);
-        regBool("doFireTick", Category.UPDATES, true);
-        regBool("doVinesSpread", Category.UPDATES, true);
-        regBool("doWeatherCycle", Category.UPDATES, true);
-        regBool("lavaSourceConversion", Category.UPDATES, false);
-        regInt("randomTickSpeed", Category.UPDATES, 3, 0, 1000, 1);
-        regInt("snowAccumulationHeight", Category.UPDATES, 1, 0, 8, 1);
-        regBool("waterSourceConversion", Category.UPDATES, true);
-        regBool("globalSoundEvents", Category.UPDATES, true);
+        regBool(VANILLA_RULES, "doDaylightCycle", Category.UPDATES, true);
+        regBool(VANILLA_RULES, "doFireTick", Category.UPDATES, true);
+        regBool(VANILLA_RULES, "doVinesSpread", Category.UPDATES, true);
+        regBool(VANILLA_RULES, "doWeatherCycle", Category.UPDATES, true);
+        regBool(VANILLA_RULES, "lavaSourceConversion", Category.UPDATES, false);
+        regInt(VANILLA_RULES, "randomTickSpeed", Category.UPDATES, 3, 0, 1000, 1);
+        regInt(VANILLA_RULES, "snowAccumulationHeight", Category.UPDATES, 1, 0, 8, 1);
+        regBool(VANILLA_RULES, "waterSourceConversion", Category.UPDATES, true);
+        regBool(VANILLA_RULES, "globalSoundEvents", Category.UPDATES, true);
 
         // Chat (5)
-        regBool("announceAdvancements", Category.CHAT, true);
-        regBool("commandBlockOutput", Category.CHAT, true);
-        regBool("logAdminCommands", Category.CHAT, true);
-        regBool("sendCommandFeedback", Category.CHAT, true);
-        regBool("showDeathMessages", Category.CHAT, true);
+        regBool(VANILLA_RULES, "announceAdvancements", Category.CHAT, true);
+        regBool(VANILLA_RULES, "commandBlockOutput", Category.CHAT, true);
+        regBool(VANILLA_RULES, "logAdminCommands", Category.CHAT, true);
+        regBool(VANILLA_RULES, "sendCommandFeedback", Category.CHAT, true);
+        regBool(VANILLA_RULES, "showDeathMessages", Category.CHAT, true);
 
         // Miscellaneous (5)
-        regInt("commandModificationBlockLimit", Category.MISC, 32768, 1, 1000000, 4096);
-        regInt("maxCommandChainLength", Category.MISC, 65536, 0, 1000000, 1024);
-        regInt("maxEntityCramming", Category.MISC, 24, 0, 256, 4);
-        regBool("reducedDebugInfo", Category.MISC, false);
-        regBool("spectatorsGenerateChunks", Category.MISC, true);
+        regInt(VANILLA_RULES, "commandModificationBlockLimit", Category.MISC, 32768, 1, 1000000, 4096);
+        regInt(VANILLA_RULES, "maxCommandChainLength", Category.MISC, 65536, 0, 1000000, 1024);
+        regInt(VANILLA_RULES, "maxEntityCramming", Category.MISC, 24, 0, 256, 4);
+        regBool(VANILLA_RULES, "reducedDebugInfo", Category.MISC, false);
+        regBool(VANILLA_RULES, "spectatorsGenerateChunks", Category.MISC, true);
+
+        // Known Modded Rules (shown only when actually present on the server!)
+        regBool(KNOWN_MOD_RULES, "axiomDoBlockDrops", Category.DROPS, true);
+        regBool(KNOWN_MOD_RULES, "axiomDoBlockGravity", Category.UPDATES, true);
+        regBool(KNOWN_MOD_RULES, "axiomDoTrampleFarmland", Category.UPDATES, true);
+        regBool(KNOWN_MOD_RULES, "axiomPlayerInvulnerability", Category.PLAYER, false);
+        regBool(KNOWN_MOD_RULES, "bbsEditing", Category.MISC, true);
     }
 
     public static final List<Preset> PRESETS = List.of(
@@ -180,24 +188,32 @@ public final class RuleMetadata {
         return m;
     }
 
-    private static void regBool(String id, Category cat, boolean def) {
-        KNOWN_RULES.put(id, new RuleInfo(id, cat, false, Boolean.toString(def), 0, 1, 1, true));
+    private static void regBool(Map<String, RuleInfo> target, String id, Category cat, boolean def) {
+        target.put(id, new RuleInfo(id, cat, false, Boolean.toString(def), 0, 1, 1, true));
     }
 
-    private static void regInt(String id, Category cat, int def, int min, int max, int step) {
-        KNOWN_RULES.put(id, new RuleInfo(id, cat, true, Integer.toString(def), min, max, step, true));
+    private static void regInt(Map<String, RuleInfo> target, String id, Category cat, int def, int min, int max, int step) {
+        target.put(id, new RuleInfo(id, cat, true, Integer.toString(def), min, max, step, true));
     }
 
-    public static Map<String, RuleInfo> knownRules() {
-        return Collections.unmodifiableMap(KNOWN_RULES);
+    public static Map<String, RuleInfo> vanillaRules() {
+        return Collections.unmodifiableMap(VANILLA_RULES);
     }
 
-    public static RuleInfo getOrFallback(String id, boolean isInt, String currentVal) {
-        RuleInfo info = KNOWN_RULES.get(id);
-        if (info != null) {
-            return info;
+    public static RuleInfo resolve(String id, boolean isInt, String serverDefaultVal) {
+        RuleInfo vanilla = VANILLA_RULES.get(id);
+        if (vanilla != null) {
+            return vanilla;
         }
-        return new RuleInfo(id, Category.MISC, isInt, currentVal, 0, 1000000, 1, false);
+        RuleInfo knownMod = KNOWN_MOD_RULES.get(id);
+        if (knownMod != null) {
+            return new RuleInfo(id, knownMod.category, isInt,
+                    serverDefaultVal != null ? serverDefaultVal : knownMod.defaultValue,
+                    knownMod.min, knownMod.max, knownMod.step, true);
+        }
+        return new RuleInfo(id, Category.MISC, isInt,
+                serverDefaultVal != null ? serverDefaultVal : (isInt ? "0" : "false"),
+                0, 1000000, 1, false);
     }
 
     private RuleMetadata() {}

@@ -19,10 +19,9 @@ public final class ClientPacketHandler {
         if (remoteHasMod) {
             WrmNetwork.CHANNEL.sendToServer(new WrmNetwork.C2SRequestRulesPacket(true));
         } else {
-            // Fallback for vanilla servers where mod is only on client
             List<RuleSnapshot> defaults = new ArrayList<>();
-            for (RuleMetadata.RuleInfo info : RuleMetadata.knownRules().values()) {
-                defaults.add(new RuleSnapshot(info.id, info.isInt, info.defaultValue));
+            for (RuleMetadata.RuleInfo info : RuleMetadata.vanillaRules().values()) {
+                defaults.add(new RuleSnapshot(info.id, info.isInt, info.defaultValue, info.defaultValue));
             }
             boolean canEdit = mc.player.hasPermissions(2);
             mc.setScreen(new WorldRulesScreen(defaults, canEdit, false));

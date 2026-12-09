@@ -162,7 +162,7 @@ public class WorldRulesScreen extends Screen {
     }
 
     private static String getRuleTitle(RuleInfo info) {
-        if (info.vanillaIcon && I18n.exists(info.titleKey)) {
+        if (I18n.exists(info.titleKey)) {
             return I18n.get(info.titleKey);
         }
         String vanillaKey = "gamerule." + info.id;
@@ -173,12 +173,16 @@ public class WorldRulesScreen extends Screen {
     }
 
     private static String getRuleDesc(RuleInfo info) {
-        if (info.vanillaIcon && I18n.exists(info.descKey)) {
+        if (I18n.exists(info.descKey)) {
             return I18n.get(info.descKey);
         }
         String vanillaDescKey = "gamerule." + info.id + ".description";
         if (I18n.exists(vanillaDescKey)) {
             return I18n.get(vanillaDescKey);
+        }
+        String modName = ModIconResolver.getOwningModName(info.id);
+        if (modName != null) {
+            return I18n.get("wrm.gui.modded_desc_named", modName, info.id);
         }
         return I18n.get("wrm.gui.modded_desc", info.id);
     }
@@ -197,7 +201,7 @@ public class WorldRulesScreen extends Screen {
             seen.add(snap.id());
             Entry existing = entries.get(snap.id());
             if (existing == null) {
-                RuleInfo info = RuleMetadata.getOrFallback(snap.id(), snap.isInt(), snap.value());
+                RuleInfo info = RuleMetadata.resolve(snap.id(), snap.isInt(), snap.defaultValue());
                 entries.put(snap.id(), new Entry(info, snap.value()));
             } else {
                 boolean wasClean = !existing.isPendingSync();
@@ -207,7 +211,7 @@ public class WorldRulesScreen extends Screen {
                 }
             }
         }
-        for (RuleInfo info : RuleMetadata.knownRules().values()) {
+        for (RuleInfo info : RuleMetadata.vanillaRules().values()) {
             if (!seen.contains(info.id) && !entries.containsKey(info.id)) {
                 entries.put(info.id, new Entry(info, info.defaultValue));
             }
@@ -539,11 +543,12 @@ public class WorldRulesScreen extends Screen {
                 int iy = cy + (cardH - iconSize) / 2;
                 Rect iRect = new Rect(ix, iy, iconSize, iconSize);
 
-                bindSmoothIcon(e.info.iconTexture);
+                ResourceLocation iconLoc = ModIconResolver.resolveIcon(e.info);
+                bindSmoothIcon(iconLoc);
                 if (!on) {
                     g.setColor(0.46f, 0.49f, 0.54f, 0.85f);
                 }
-                g.blit(e.info.iconTexture, ix, iy, iconSize, iconSize, 0f, 0f, 256, 256, 256, 256);
+                g.blit(iconLoc, ix, iy, iconSize, iconSize, 0f, 0f, 256, 256, 256, 256);
                 if (!on) {
                     g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
                 }

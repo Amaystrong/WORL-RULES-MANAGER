@@ -23,6 +23,7 @@
   "wrm.gui.toast.reverted": "Reverted unsaved changes",
   "wrm.gui.toast.commands_sent": "Sent %s /gamerule command(s)",
   "wrm.gui.modded_desc": "Game rule added by a mod (%s).",
+  "wrm.gui.modded_desc_named": "Game rule added by mod %s (%s).",
 
   "wrm.cat.all": "All",
   "wrm.cat.player": "Player",
@@ -134,5 +135,16 @@
   "wrm.rule.reducedDebugInfo.title": "Reduced Debug Info",
   "wrm.rule.reducedDebugInfo.desc": "Hides XYZ coordinates, chunk info, and targeted block details on the F3 debug screen.",
   "wrm.rule.spectatorsGenerateChunks.title": "Spectator Chunks",
-  "wrm.rule.spectatorsGenerateChunks.desc": "Allows players in Spectator mode to generate newly unexplored terrain chunks."
+  "wrm.rule.spectatorsGenerateChunks.desc": "Allows players in Spectator mode to generate newly unexplored terrain chunks.",
+
+  "wrm.rule.axiomDoBlockDrops.title": "(Axiom) Block & Chest Drops",
+  "wrm.rule.axiomDoBlockDrops.desc": "Axiom rule: when OFF, broken blocks AND broken containers (chests/barrels) drop zero items. (In Creative mode normal blocks already drop nothing.)",
+  "wrm.rule.axiomDoBlockGravity.title": "(Axiom) Block Gravity",
+  "wrm.rule.axiomDoBlockGravity.desc": "Axiom rule: when OFF, Sand, Gravel, Concrete Powder, Anvils, and Suspicious blocks float in mid-air without falling.",
+  "wrm.rule.axiomDoTrampleFarmland.title": "(Axiom) Farmland Trampling",
+  "wrm.rule.axiomDoTrampleFarmland.desc": "Axiom rule: when OFF, jumping or falling onto tilled Farmland will never turn it back into Dirt.",
+  "wrm.rule.axiomPlayerInvulnerability.title": "(Axiom) Player Invulnerability",
+  "wrm.rule.axiomPlayerInvulnerability.desc": "Axiom rule: when ON, players take zero damage from all sources even in Survival mode.",
+  "wrm.rule.bbsEditing.title": "(BBS) Non-OP Editing Access",
+  "wrm.rule.bbsEditing.desc": "BBS mod rule: allows non-OP players on a multiplayer server to open BBS editing panels. Note: Server OPs and Singleplayer owners ALWAYS have BBS access even when OFF."
 }

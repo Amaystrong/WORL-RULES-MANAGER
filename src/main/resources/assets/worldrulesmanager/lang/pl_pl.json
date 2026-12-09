@@ -23,6 +23,7 @@
   "wrm.gui.toast.reverted": "Cofnięto niezapisane zmiany",
   "wrm.gui.toast.commands_sent": "Wysłano %s komend /gamerule",
   "wrm.gui.modded_desc": "Zasada gry dodana przez modyfikację (%s).",
+  "wrm.gui.modded_desc_named": "Zasada gry dodana przez mod %s (%s).",
 
   "wrm.cat.all": "Wszystkie",
   "wrm.cat.player": "Gracz",
@@ -134,5 +135,16 @@
   "wrm.rule.reducedDebugInfo.title": "Mniej danych F3",
   "wrm.rule.reducedDebugInfo.desc": "Ukrywa współrzędne XYZ i szczegóły bloku/chunku pod klawiszem F3.",
   "wrm.rule.spectatorsGenerateChunks.title": "Chunki obserwatora",
-  "wrm.rule.spectatorsGenerateChunks.desc": "Pozwala graczom w trybie Spectator generować nowe chunki terenu."
+  "wrm.rule.spectatorsGenerateChunks.desc": "Pozwala graczom w trybie Spectator generować nowe chunki terenu.",
+
+  "wrm.rule.axiomDoBlockDrops.title": "(Axiom) Dropy bloków i skrzyń",
+  "wrm.rule.axiomDoBlockDrops.desc": "Zasada Axiom: gdy WYŁ., niszczone bloki ORAZ skrzynie/pojemniki nie upuszczają żadnych przedmiotów (w trybie Creative zwykłe bloki i tak nic nie upuszczają).",
+  "wrm.rule.axiomDoBlockGravity.title": "(Axiom) Grawitacja bloków",
+  "wrm.rule.axiomDoBlockGravity.desc": "Zasada Axiom: gdy WYŁ., piasek, żwir, cement, kowadła i podejrzany piasek wiszą w powietrzu i nie spadają.",
+  "wrm.rule.axiomDoTrampleFarmland.title": "(Axiom) Deptanie pola",
+  "wrm.rule.axiomDoTrampleFarmland.desc": "Zasada Axiom: gdy WYŁ., skakanie po zaoranym polu uprawnym nigdy nie zmienia go z powrotem w ziemię.",
+  "wrm.rule.axiomPlayerInvulnerability.title": "(Axiom) Nieśmiertelność graczy",
+  "wrm.rule.axiomPlayerInvulnerability.desc": "Zasada Axiom: gdy WŁ., gracze są całkowicie odporni na wszelkie obrażenia nawet w trybie Survival.",
+  "wrm.rule.bbsEditing.title": "(BBS) Edycja bez OP",
+  "wrm.rule.bbsEditing.desc": "Zasada BBS mod: pozwala zwykłym graczom (bez OP) na serwerze otwierać panele edycji BBS. Uwaga: OP oraz właściciel świata Singleplayer ZAWSZE mają dostęp do BBS nawet gdy WYŁ."
 }

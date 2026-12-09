@@ -29,20 +29,21 @@ public final class ServerRuleHelper {
             @Override
             public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
                 GameRules.BooleanValue val = rules.getRule(key);
-                found.put(key.getId(), new RuleSnapshot(key.getId(), false, Boolean.toString(val.get())));
+                String defVal = type.createRule().serialize();
+                found.put(key.getId(), new RuleSnapshot(key.getId(), false, Boolean.toString(val.get()), defVal));
             }
 
             @Override
             public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
                 GameRules.IntegerValue val = rules.getRule(key);
-                found.put(key.getId(), new RuleSnapshot(key.getId(), true, Integer.toString(val.get())));
+                String defVal = type.createRule().serialize();
+                found.put(key.getId(), new RuleSnapshot(key.getId(), true, Integer.toString(val.get()), defVal));
             }
         });
 
-        // Order known 45 rules in canonical category order first, then any custom modded gamerules
         List<RuleSnapshot> ordered = new ArrayList<>(found.size());
-        for (String knownId : RuleMetadata.knownRules().keySet()) {
-            RuleSnapshot snap = found.remove(knownId);
+        for (String vanillaId : RuleMetadata.vanillaRules().keySet()) {
+            RuleSnapshot snap = found.remove(vanillaId);
             if (snap != null) {
                 ordered.add(snap);
             }

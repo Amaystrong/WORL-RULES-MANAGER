@@ -3,6 +3,15 @@
 Wszystkie istotne zmiany w projekcie **World Rules Manager** są dokumentowane w tym pliku.
 Projekt stosuje [Semantic Versioning](https://semver.org/lang/pl/) (`MAJOR.MINOR.PATCH`).
 
+## [1.2.0] - 2026-12-08
+
+### Dodano / Naprawiono
+- **Dedykowane ikony modów w stylu `#7 Bedrock Flat-3D UI Tile` + automatyczny generator ikon dla dowolnych modów (`ModIconResolver`)**:
+  - Dodano 5 dedykowanych ikon `256x256` z oficjalnymi emblematami **Axiom** (trójosiowe gizmo RGB) oraz **BBS FS** dla `axiomDoBlockDrops`, `axiomDoBlockGravity`, `axiomDoTrampleFarmland`, `axiomPlayerInvulnerability` oraz `bbsEditing`, wraz z przypisaniem do odpowiednich kategorii i szczegółowymi opisami EN/PL.
+  - Dodano uniwersalny system **`ModIconResolver`**, który dla **każdego innego moda** dodającego własne `gamerule` (zarówno mody Forge `mods.toml`, jak i mody Fabric przez Sinytra Connector `fabric.mod.json`) automatycznie odnajduje właściciela zasady, wyciąga prawdziwe logo/ikonę moda z jego pliku `.jar` i wkomponowuje je w pusty kafelek `empty_tile.png` w stylu `#7 Bedrock Flat-3D UI Tile`.
+- **Prawdziwe wartości domyślne dla zasad z modów (`type.createRule().serialize()`)**:
+  - Naprawiono pobieranie zarejestrowanej wartości domyślnej dla modowanych `gamerule` bezpośrednio po stronie serwera, dzięki czemu przycisk resetu (`R`) oraz preset `Defaults / Domyślne` zawsze przywracają faktyczną wartość domyślną moda.
+
 ## [1.1.0] - 2026-12-08
 
 ### Dodano / Zmieniono
