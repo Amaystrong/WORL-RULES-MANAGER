@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+group = 'com.amaystrong.worldrulesmanager'
+version = '1.0.0'
+
+base {
+    archivesName = 'world-rules-manager'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+            if (System.getProperty('wrm.autotest') != null) {
+                property 'wrm.autotest', System.getProperty('wrm.autotest')
+            }
+            if (System.getProperty('wrm.autotest.out') != null) {
+                property 'wrm.autotest.out', System.getProperty('wrm.autotest.out')
+            }
+            mods {
+                worldrulesmanager {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {}
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+            'Specification-Title'     : 'worldrulesmanager',
+            'Specification-Vendor'    : 'Amaystrong',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : 'World Rules Manager',
+            'Implementation-Version'  : project.version,
+            'Implementation-Vendor'   : 'Amaystrong'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
