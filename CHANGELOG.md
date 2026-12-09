@@ -3,6 +3,14 @@
 Wszystkie istotne zmiany w projekcie **World Rules Manager** są dokumentowane w tym pliku.
 Projekt stosuje [Semantic Versioning](https://semver.org/lang/pl/) (`MAJOR.MINOR.PATCH`).
 
+## [1.1.0] - 2026-12-08
+
+### Dodano / Zmieniono
+- **Pełna automatyczna lokalizacja interfejsu (Angielski `en_us` + Polski `pl_pl`)** zsynchronizowana z językiem wybranym w ustawieniach gry Minecraft:
+  - Gdy w grze ustawiony jest język angielski (lub dowolny inny spoza polskiego), cały interfejs moda (kategorie, presety, wyszukiwarka, filtry, przyciski, powiadomienia, dymki podpowiedzi oraz nazwy i opisy wszystkich 45 zasad `gamerule`) wyświetla się w języku angielskim (`en_us.json`).
+  - Gdy w grze ustawiony jest język polski (`pl_pl`), cały interfejs automatycznie wyświetla się po polsku (`pl_pl.json`).
+  - Dla niestandardowych zasad `gamerule` dodawanych przez inne mody interfejs automatycznie pobiera ich przetłumaczone nazwy i opisy z kluczy tłumaczeń Minecrafta (`gamerule.<id>` oraz `gamerule.<id>.description`).
+
 ## [1.0.0] - 2026-12-08
 
 ### Dodano

@@ -22,6 +22,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -35,18 +36,18 @@ public class WorldRulesScreen extends Screen {
     private static final ResourceLocation HEADER_ICON =
             new ResourceLocation("worldrulesmanager", "textures/gui/rules/doweathercycle.png");
 
-    // Reference logical height; UI scales smoothly to physical window size regardless of Minecraft GUI scale!
+    // Reference logical size; UI scales smoothly to physical window size regardless of Minecraft GUI scale!
     private static final double REF_WIDTH = 1280.0;
     private static final double REF_HEIGHT = 720.0;
 
     private enum StateFilter {
-        ALL("Filtr: Wszystkie"),
-        ON("Filtr: Włączone"),
-        OFF("Filtr: Wyłączone"),
-        MODIFIED("Filtr: Zmienione");
+        ALL("wrm.gui.filter.all"),
+        ON("wrm.gui.filter.on"),
+        OFF("wrm.gui.filter.off"),
+        MODIFIED("wrm.gui.filter.modified");
 
-        final String label;
-        StateFilter(String label) { this.label = label; }
+        final String langKey;
+        StateFilter(String langKey) { this.langKey = langKey; }
         StateFilter next() {
             StateFilter[] vals = values();
             return vals[(ordinal() + 1) % vals.length];
@@ -156,11 +157,37 @@ public class WorldRulesScreen extends Screen {
         loadSnapshots(initialRules, true);
     }
 
+    private static String tr(String key, Object... args) {
+        return I18n.get(key, args);
+    }
+
+    private static String getRuleTitle(RuleInfo info) {
+        if (info.vanillaIcon && I18n.exists(info.titleKey)) {
+            return I18n.get(info.titleKey);
+        }
+        String vanillaKey = "gamerule." + info.id;
+        if (I18n.exists(vanillaKey)) {
+            return I18n.get(vanillaKey);
+        }
+        return info.id;
+    }
+
+    private static String getRuleDesc(RuleInfo info) {
+        if (info.vanillaIcon && I18n.exists(info.descKey)) {
+            return I18n.get(info.descKey);
+        }
+        String vanillaDescKey = "gamerule." + info.id + ".description";
+        if (I18n.exists(vanillaDescKey)) {
+            return I18n.get(vanillaDescKey);
+        }
+        return I18n.get("wrm.gui.modded_desc", info.id);
+    }
+
     public void onServerSync(List<RuleSnapshot> snapshots, boolean canEdit, int appliedCount) {
         this.canEdit = canEdit;
         loadSnapshots(snapshots, false);
         if (appliedCount > 0) {
-            showToast("Zapisano zmiany w świecie (" + appliedCount + ")");
+            showToast(tr("wrm.gui.toast.applied", appliedCount));
         }
     }
 
@@ -180,7 +207,6 @@ public class WorldRulesScreen extends Screen {
                 }
             }
         }
-        // Ensure all 45 known rules exist even if snapshot list was partial
         for (RuleInfo info : RuleMetadata.knownRules().values()) {
             if (!seen.contains(info.id) && !entries.containsKey(info.id)) {
                 entries.put(info.id, new Entry(info, info.defaultValue));
@@ -230,7 +256,7 @@ public class WorldRulesScreen extends Screen {
             if (stateFilter == StateFilter.OFF && on) continue;
             if (stateFilter == StateFilter.MODIFIED && !e.isModifiedFromDefault() && !e.isPendingSync()) continue;
             if (!q.isEmpty()) {
-                String hay = (e.info.id + " " + e.info.title + " " + e.info.description).toLowerCase(Locale.ROOT);
+                String hay = (e.info.id + " " + getRuleTitle(e.info) + " " + getRuleDesc(e.info)).toLowerCase(Locale.ROOT);
                 if (!hay.contains(q)) continue;
             }
             out.add(e);
@@ -250,7 +276,6 @@ public class WorldRulesScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // Dark translucent backdrop across full screen in standard GUI coords
         g.fill(0, 0, this.width, this.height, 0xB00B0F16);
 
         Window win = Minecraft.getInstance().getWindow();
@@ -283,7 +308,6 @@ public class WorldRulesScreen extends Screen {
         int winW = vw - marginX * 2;
         int winH = vh - marginY * 2;
 
-        // Outer Modal Window Frame
         drawRoundedPanel(g, winX, winY, winW, winH, 0xFF1A222C, 0xFF4A6078, 2);
 
         // ---- 1. TOP HEADER BAR (No version text!) ----
@@ -296,7 +320,6 @@ public class WorldRulesScreen extends Screen {
         bindSmoothIcon(HEADER_ICON);
         g.blit(HEADER_ICON, hdrX + 10, hdrY + 7, 42, 42, 0f, 0f, 256, 256, 256, 256);
 
-        // Title strictly "WORLD RULES MANAGER" (scaled 1.45x cleanly, zero version tag!)
         g.pose().pushPose();
         g.pose().translate(hdrX + 60, hdrY + 10, 0);
         g.pose().scale(1.45f, 1.45f, 1.0f);
@@ -307,14 +330,16 @@ public class WorldRulesScreen extends Screen {
         presetButtons.clear();
         int px = hdrX + 60;
         int py = hdrY + 31;
-        g.drawString(font, "Presety:", px, py + 5, 0xFF94AEC8, false);
-        px += font.width("Presety:") + 6;
+        String presetsLabel = tr("wrm.gui.presets");
+        g.drawString(font, presetsLabel, px, py + 5, 0xFF94AEC8, false);
+        px += font.width(presetsLabel) + 6;
         for (Preset preset : RuleMetadata.PRESETS) {
-            int bw = font.width(preset.label) + 14;
+            String pLabel = tr(preset.langKey);
+            int bw = font.width(pLabel) + 14;
             Rect r = new Rect(px, py, bw, 18);
             boolean hov = canEdit && r.contains(mx, my);
             drawRoundedPanel(g, r.x, r.y, r.w, r.h, hov ? 0xFF2C3E52 : 0xFF1A232E, hov ? 0xFF38BDF8 : 0xFF445870, 1);
-            g.drawString(font, preset.label, r.x + 7, r.y + 5, canEdit ? 0xFFE6EEF8 : 0xFF6E7F92, false);
+            g.drawString(font, pLabel, r.x + 7, r.y + 5, canEdit ? 0xFFE6EEF8 : 0xFF6E7F92, false);
             presetButtons.add(Map.entry(preset, r));
             px += bw + 5;
         }
@@ -333,7 +358,7 @@ public class WorldRulesScreen extends Screen {
                 0xFF141A22, searchFocused ? 0xFF38BDF8 : (searchHov ? 0xFF607D9C : 0xFF445870), 1);
 
         if (searchQuery.isEmpty() && !searchFocused) {
-            g.drawString(font, "Szukaj zasady...", searchBoxRect.x + 10, searchBoxRect.y + 11, 0xFF7E92A8, false);
+            g.drawString(font, tr("wrm.gui.search_placeholder"), searchBoxRect.x + 10, searchBoxRect.y + 11, 0xFF7E92A8, false);
             clearSearchRect = null;
         } else {
             String cursor = (searchFocused && (System.currentTimeMillis() / 500L) % 2L == 0L) ? "|" : "";
@@ -362,7 +387,7 @@ public class WorldRulesScreen extends Screen {
                     if (e.isModifiedFromDefault()) mod++;
                 }
             }
-            String txt = cat.label + " (" + total + ")" + (mod > 0 ? " *" + mod : "");
+            String txt = tr(cat.langKey) + " (" + total + ")" + (mod > 0 ? " *" + mod : "");
             int tw = font.width(txt) + 24;
             Rect r = new Rect(tx, tabY, tw, 26);
             boolean active = activeCategory == cat;
@@ -370,21 +395,20 @@ public class WorldRulesScreen extends Screen {
             drawRoundedPanel(g, r.x, r.y, r.w, r.h,
                     active ? 0xFF2A3A4E : (hov ? 0xFF233040 : 0xFF1D2633),
                     active ? cat.color : (hov ? 0xFF566E88 : 0xFF3A495C), active ? 2 : 1);
-            // Colored dot
             g.fill(r.x + 7, r.y + 10, r.x + 13, r.y + 16, cat.color);
             g.drawString(font, txt, r.x + 17, r.y + 9, active ? 0xFFF4F8FF : 0xFFB0C0D4, false);
             categoryButtons.add(Map.entry(cat, r));
             tx += tw + 6;
         }
 
-        // State Filter button on right of tab row
-        int fw = font.width(stateFilter.label) + 18;
+        String filterLabel = tr(stateFilter.langKey);
+        int fw = font.width(filterLabel) + 18;
         filterBtnRect = new Rect(hdrX + hdrW - fw, tabY, fw, 26);
         boolean fHov = filterBtnRect.contains(mx, my);
         drawRoundedPanel(g, filterBtnRect.x, filterBtnRect.y, filterBtnRect.w, filterBtnRect.h,
                 stateFilter != StateFilter.ALL ? 0xFF26384C : 0xFF1D2633,
                 stateFilter != StateFilter.ALL || fHov ? 0xFF38BDF8 : 0xFF3A495C, 1);
-        drawCentered(g, font, stateFilter.label, filterBtnRect.x + filterBtnRect.w / 2, filterBtnRect.y + 9, 0xFFDCE8F8);
+        drawCentered(g, font, filterLabel, filterBtnRect.x + filterBtnRect.w / 2, filterBtnRect.y + 9, 0xFFDCE8F8);
 
         // ---- 3. FOOTER BAR ----
         int ftrH = 46;
@@ -394,8 +418,7 @@ public class WorldRulesScreen extends Screen {
         List<Entry> pending = getPendingEntries();
         int btnRight = hdrX + hdrW - 10;
 
-        // Apply button
-        String applyTxt = "Zastosuj w świecie";
+        String applyTxt = tr("wrm.gui.apply");
         int applyW = font.width(applyTxt) + 24;
         applyBtnRect = new Rect(btnRight - applyW, ftrY + 8, applyW, 30);
         boolean canClickApply = canEdit && !pending.isEmpty();
@@ -407,8 +430,7 @@ public class WorldRulesScreen extends Screen {
                 canClickApply ? 0xFF052E16 : 0xFF6E8578);
         btnRight = applyBtnRect.x - 8;
 
-        // Revert unsaved changes button
-        String revTxt = "Cofnij zmiany";
+        String revTxt = tr("wrm.gui.revert");
         int revW = font.width(revTxt) + 18;
         revertBtnRect = new Rect(btnRight - revW, ftrY + 8, revW, 30);
         boolean revEnabled = !pending.isEmpty();
@@ -419,8 +441,7 @@ public class WorldRulesScreen extends Screen {
                 revEnabled ? 0xFFDCE6F2 : 0xFF64748B);
         btnRight = revertBtnRect.x - 8;
 
-        // Auto-apply toggle button
-        String autoTxt = autoApply ? "Auto-zapis: WŁ." : "Auto-zapis: WYŁ.";
+        String autoTxt = tr(autoApply ? "wrm.gui.auto_apply.on" : "wrm.gui.auto_apply.off");
         int autoW = font.width(autoTxt) + 18;
         autoApplyBtnRect = new Rect(btnRight - autoW, ftrY + 8, autoW, 30);
         boolean autoHov = autoApplyBtnRect.contains(mx, my);
@@ -431,17 +452,16 @@ public class WorldRulesScreen extends Screen {
                 autoApply ? 0xFF86EFAC : 0xFFB8C7D8);
         btnRight = autoApplyBtnRect.x - 12;
 
-        // Footer left status text
         String statusLine;
         int statusCol;
         if (!canEdit) {
-            statusLine = "Tryb podglądu — wymagane uprawnienia OP na serwerze, aby zmieniać zasady.";
+            statusLine = tr("wrm.gui.status.readonly");
             statusCol = 0xFFFBBF24;
         } else if (pending.isEmpty()) {
-            statusLine = "Kliknij dowolny kafelek, aby przełączyć zasadę. Zielona ramka = aktywna.";
+            statusLine = tr("wrm.gui.status.ready");
             statusCol = 0xFF9EB4CC;
         } else {
-            StringBuilder sb = new StringBuilder("Oczekujące zmiany (").append(pending.size()).append("): ");
+            StringBuilder sb = new StringBuilder(tr("wrm.gui.status.pending", pending.size()));
             for (int i = 0; i < pending.size(); i++) {
                 if (i > 0) sb.append("  |  ");
                 Entry pe = pending.get(i);
@@ -456,7 +476,7 @@ public class WorldRulesScreen extends Screen {
         // ---- 4. SCROLLABLE RESPONSIVE CARD GRID ----
         int gridX = hdrX;
         int gridY = tabY + 34;
-        int gridW = hdrW - 12; // reserve 12px for scrollbar
+        int gridW = hdrW - 12;
         int gridH = Math.max(80, ftrY - 10 - gridY);
         gridViewportRect = new Rect(gridX, gridY, gridW, gridH);
 
@@ -474,7 +494,6 @@ public class WorldRulesScreen extends Screen {
         visibleCardHits.clear();
         CardHit hoveredCard = null;
 
-        // Flush before applying exact physical framebuffer pixel scissor
         g.flush();
         int scX = Math.max(0, (int) Math.round(gridX * uiScale));
         int scYTop = (int) Math.round(gridY * uiScale);
@@ -484,7 +503,7 @@ public class WorldRulesScreen extends Screen {
         RenderSystem.enableScissor(scX, scY, scW, scH);
 
         if (filtered.isEmpty()) {
-            drawCentered(g, font, "Brak zasad pasujących do aktualnego filtra.", gridX + gridW / 2, gridY + gridH / 2 - 6, 0xFF94A3B8);
+            drawCentered(g, font, tr("wrm.gui.empty"), gridX + gridW / 2, gridY + gridH / 2 - 6, 0xFF94A3B8);
         } else {
             for (int i = 0; i < filtered.size(); i++) {
                 Entry e = filtered.get(i);
@@ -502,7 +521,6 @@ public class WorldRulesScreen extends Screen {
                 boolean cardHov = inViewMouse && cRect.contains(mx, my);
                 boolean on = e.isOn();
 
-                // Clean Card Style: Green border = ON, Slate border = OFF (zero toggle switch, zero ON/OFF badge!)
                 int borderCol = on
                         ? (cardHov ? 0xFF4ADE80 : 0xFF22C55E)
                         : (cardHov ? 0xFF647B96 : 0xFF3E4C5E);
@@ -512,12 +530,10 @@ public class WorldRulesScreen extends Screen {
 
                 drawRoundedPanel(g, cx, cy, cardW, cardH, bgCol, borderCol, on ? 2 : 1);
 
-                // Subtle pending indicator stripe at top-right if unsaved
                 if (e.isPendingSync()) {
                     g.fill(cx + cardW - 18, cy + 3, cx + cardW - 5, cy + 5, 0xFF38BDF8);
                 }
 
-                // 68x68 #7 Bedrock Flat-3D UI Tile Icon
                 int iconSize = 68;
                 int ix = cx + 10;
                 int iy = cy + (cardH - iconSize) / 2;
@@ -532,7 +548,6 @@ public class WorldRulesScreen extends Screen {
                     g.setColor(1.0f, 1.0f, 1.0f, 1.0f);
                 }
 
-                // Text & optional Reset / Int Stepper
                 int textX = ix + iconSize + 10;
                 int textMaxW = cardW - (iconSize + 28);
 
@@ -546,7 +561,8 @@ public class WorldRulesScreen extends Screen {
                     textMaxW -= 16;
                 }
 
-                String titleStr = font.plainSubstrByWidth(e.info.title, Math.max(30, textMaxW));
+                String localizedTitle = getRuleTitle(e.info);
+                String titleStr = font.plainSubstrByWidth(localizedTitle, Math.max(30, textMaxW));
                 g.drawString(font, titleStr, textX, cy + 14, on ? 0xFFF4F8FF : 0xFF9AA8BA, false);
 
                 String idStr = font.plainSubstrByWidth(e.info.id, Math.max(30, cardW - (iconSize + 26)));
@@ -629,8 +645,8 @@ public class WorldRulesScreen extends Screen {
     }
 
     private void renderRuleTooltip(GuiGraphics g, Font font, Entry e, int mx, int my, int vw, int vh) {
-        int maxW = 260;
-        List<FormattedCharSequence> descLines = font.split(Component.literal(e.info.description), maxW - 18);
+        int maxW = 264;
+        List<FormattedCharSequence> descLines = font.split(Component.literal(getRuleDesc(e.info)), maxW - 18);
         int boxH = 54 + descLines.size() * 11;
         int bx = mx + 14;
         int by = my + 12;
@@ -642,7 +658,7 @@ public class WorldRulesScreen extends Screen {
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
         drawRoundedPanel(g, bx, by, maxW, boxH, 0xF4131922, e.isOn() ? 0xFF22C55E : 0xFF4E637A, 1);
-        g.drawString(font, e.info.title, bx + 9, by + 8, 0xFFF8FAFC, false);
+        g.drawString(font, getRuleTitle(e.info), bx + 9, by + 8, 0xFFF8FAFC, false);
         g.drawString(font, "/gamerule " + e.info.id + " " + e.draftValue, bx + 9, by + 21, 0xFF38BDF8, false);
 
         int ly = by + 35;
@@ -651,15 +667,13 @@ public class WorldRulesScreen extends Screen {
             ly += 11;
         }
 
-        String defNote = "Domyślnie: " + e.info.defaultValue
-                + (e.info.isInt ? "  (Shift: x5, kliknij liczbę by wpisać)" : "  (Kliknij by przełączyć)");
+        String defNote = tr(e.info.isInt ? "wrm.gui.tooltip.default_int" : "wrm.gui.tooltip.default_bool", e.info.defaultValue);
         g.drawString(font, font.plainSubstrByWidth(defNote, maxW - 16), bx + 9, ly + 3, 0xFF94A3B8, false);
         g.pose().popPose();
     }
 
     private static void drawRoundedPanel(GuiGraphics g, int x, int y, int w, int h, int fill, int border, int bw) {
         if (w <= 4 || h <= 4) return;
-        // Chamfered 1px corners matching #7 Bedrock Flat-3D UI Tile aesthetic
         g.fill(x + 1, y, x + w - 1, y + h, border);
         g.fill(x, y + 1, x + w, y + h - 1, border);
         g.fill(x + bw, y + bw, x + w - bw, y + h - bw, fill);
@@ -701,7 +715,7 @@ public class WorldRulesScreen extends Screen {
                 Minecraft.getInstance().player.connection.sendUnsignedCommand("gamerule " + e.info.id + " " + e.draftValue);
                 e.serverValue = e.draftValue;
             }
-            showToast("Wysłano " + pending.size() + " komend /gamerule");
+            showToast(tr("wrm.gui.toast.commands_sent", pending.size()));
         }
     }
 
@@ -725,7 +739,6 @@ public class WorldRulesScreen extends Screen {
         double vx = toVirtualX(mouseX);
         double vy = toVirtualY(mouseY);
 
-        // Commit any open int edit when clicking elsewhere
         boolean clickedSearch = searchBoxRect != null && searchBoxRect.contains(vx, vy);
         searchFocused = clickedSearch;
         if (clickedSearch && button == 1) {
@@ -779,7 +792,7 @@ public class WorldRulesScreen extends Screen {
                         }
                     }
                     playClick();
-                    showToast("Załadowano preset: " + preset.label);
+                    showToast(tr("wrm.gui.toast.preset", tr(preset.langKey)));
                     commitIfAutoApply();
                     return true;
                 }
@@ -801,7 +814,7 @@ public class WorldRulesScreen extends Screen {
                 e.draftValue = e.serverValue;
             }
             playClick();
-            showToast("Cofnięto niezapisane zmiany");
+            showToast(tr("wrm.gui.toast.reverted"));
             return true;
         }
 
@@ -823,7 +836,6 @@ public class WorldRulesScreen extends Screen {
             return true;
         }
 
-        // Card interactions inside viewport
         if (canEdit && gridViewportRect != null && gridViewportRect.contains(vx, vy)) {
             for (CardHit hit : visibleCardHits) {
                 if (!hit.cardRect.contains(vx, vy)) continue;
@@ -987,7 +999,6 @@ public class WorldRulesScreen extends Screen {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    // ---- Helper hooks used only by automated in-game verification (-Dwrm.autotest=true) ----
     public void setDraftForTest(String ruleId, String val) {
         Entry e = entries.get(ruleId);
         if (e != null) {
